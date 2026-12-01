@@ -18,12 +18,24 @@ public final class Simulation {
         robot.mouseRelease(button);
     }
 
-    public void move( int x, int y) throws ProtocoleException{
+    public void move( int x, int y){
         Point position = MouseInfo.getPointerInfo().getLocation();
-        if(((position.x + x < 0) || (position.x + x > dim.width-1)&& (position.y + y < 0) || (position.y + y > dim.height-1))){
-            throw new ProtocoleException("Illegal position.");
+        int nvPx = position.x + x;
+        int nvPy = position.y + y;
+
+        if(nvPx < 0){
+            nvPx =0;
         }
-        robot.mouseMove(position.x + x, position.y + y);
+        if(nvPy < 0){
+            nvPy =0;
+        }
+        if(nvPx > dim.width - 1){
+            nvPx = dim.width - 1;
+        }
+        if(nvPy > dim.height - 1){
+            nvPy = dim.height - 1;
+        }
+        robot.mouseMove(nvPx, nvPy);
     }
 
     public void scroll(int n) throws ProtocoleException{
