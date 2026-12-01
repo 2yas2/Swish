@@ -1,3 +1,4 @@
+import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -25,13 +26,13 @@ public class ServerSession implements Runnable {
             return null;
         }
         while(c!=-1 && (char)c!='\n'){
-            if(builder.length() == 256){
-                while((char)c != '\n'){
-                    c = in.read();
-                }
-                throw new ProtocoleException("Line too long");
-            }
             if((char)c != '\r'){
+                if(builder.length() == 256){
+                    while(c!=-1 && (char)c != '\n'){
+                        c = in.read();
+                    }
+                    throw new ProtocoleException("Line too long");
+                }
                 builder.append((char)c);
             }
             c = in.read();
@@ -43,6 +44,8 @@ public class ServerSession implements Runnable {
         try{
             BufferedReader in= new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+            Simulation s = new Simulation();
+            log.info("Robot ready ");
             while (true) {
                 try{
                     String line = lireLigne(in);
@@ -69,6 +72,58 @@ public class ServerSession implements Runnable {
                                 out.println("OK");
                                 log.info("Phone : " + phone + "\nReturned OK");
                                 break;
+                            case "MOVE" :
+                                if(msg.size()!=2){
+                                    throw new ProtocoleException("Too much/few arguments");
+                                }
+                                if(phone==null){
+                                    throw new ProtocoleException("Phone is not defined");
+                                }
+                                try {
+                                    s.move(Integer.parseInt(msg.getValueByIndex(0)),Integer.parseInt(msg.getValueByIndex(1)));
+                                    break;
+                                }
+                                catch(NumberFormatException e){
+                                    throw new ProtocoleException("Illegal type");
+                                }
+                            case "CLICK" :
+                                if(msg.size()!=0){
+                                    throw new ProtocoleException("Too much/few arguments");
+                                }
+                                if(phone==null){
+                                    throw new ProtocoleException("Phone is not defined");
+                                }
+                                s.click();
+                                break;
+                            case "KEY" :
+                                if(msg.size()!=1){
+                                    throw new ProtocoleException("Too much/few arguments");
+                                }
+                                if(phone==null){
+                                    throw new ProtocoleException("Phone is not defined");
+                                }
+                                s.pressKey(msg.getValueByIndex(0));
+                                break;
+                            case "SCROLL" :
+                                if(msg.size()!=1){
+                                    throw new ProtocoleException("Too much/few arguments");
+                                }
+                                if(phone==null){
+                                    throw new ProtocoleException("Phone is not defined");
+                                }
+                                try {
+                                    s.scroll(Integer.parseInt(msg.getValueByIndex(0)));
+                                    break;
+                                }
+                                catch(NumberFormatException e){
+                                    throw new ProtocoleException("Illegal type");
+                                }
+                            case "BYE" :
+                                if(msg.size()!=0){
+                                    throw new ProtocoleException("BYE expects no arguments");
+                                }
+                                log.info("Client want to disconnect");
+                                return;
                             default :
                                 throw new ProtocoleException("Unknown command");
                         }
@@ -78,7 +133,7 @@ public class ServerSession implements Runnable {
                 }
             }
 
-        } catch(IOException e){
+        } catch(IOException | AWTException e){
             log.warning("Error : " + e.getMessage());
         }
     }
