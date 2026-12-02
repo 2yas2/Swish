@@ -12,7 +12,9 @@ public class Message {
         this.command = split[0];
         list = new ArrayList<>();
         for(int i = 1; i < split.length; i++){
-            list.add(split[i]);
+            if(!split[i].isBlank()){
+                list.add(split[i]);
+            }
         }
     }
 

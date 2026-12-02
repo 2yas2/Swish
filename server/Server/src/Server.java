@@ -32,12 +32,12 @@ public class Server{
         try{
             ServerSocket serverSocket = new ServerSocket(port);
             log.info("Server Started");
-
             while(true){
                 Socket s=null;
                 try {
                     s = serverSocket.accept();
                     log.info("Accepted connection from " + s.getInetAddress().getHostName());
+                    s.setSoTimeout(15000);
                     ServerSession session = new ServerSession(s);
                     session.run();
                 }catch (IOException e){
