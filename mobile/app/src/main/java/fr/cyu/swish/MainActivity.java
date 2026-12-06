@@ -1,4 +1,4 @@
-àpackage fr.cyu.swish;
+package fr.cyu.swish;
 
 import android.os.Bundle;
 
