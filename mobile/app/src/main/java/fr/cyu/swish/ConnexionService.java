@@ -1,16 +1,12 @@
 package fr.cyu.swish;
 
-import static androidx.fragment.app.FragmentManager.TAG;
-
-import static fr.cyu.swish.Liaison.envoyer;
-
 import android.app.Service;
 import android.content.Intent;
+import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
-import androidx.fragment.app.strictmode.FragmentStrictMode;
-
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 
@@ -26,9 +22,8 @@ public class ConnexionService extends Service {
 
     private volatile boolean enCours = false;
     private Thread threadPing;
-    private Thread threadConnex;
     private Socket socket;
-    private PrintWriter printWriter;
+    private PrintWriter out;
 
 
     @Override
@@ -54,17 +49,26 @@ public class ConnexionService extends Service {
     }
 
     private void connecter(String ip,int port){
-
-        Log.d(TAG,"connecté à :" + ip + " port : "+ port);
+        if(threadPing==null || !threadPing.isAlive()){
+            TacheService ts = new TacheService(ip,port);
+            threadPing = new Thread(ts);
+            threadPing.start();
+        }
+        Log.d(TAG,"connecté demandé");
     }
 
     private void envoyer(String commande){
-        Log.d(TAG,"commande : " + commande);
+        TacheEnvoi tc = new TacheEnvoi(commande);
+        Thread thread = new Thread(tc);
+        thread.start();
     }
 
     @Override
     public void onDestroy(){
         enCours = false;
+        if(threadPing != null){
+            threadPing.interrupt();
+        }
         super.onDestroy();
     }
 
@@ -72,5 +76,70 @@ public class ConnexionService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
+
+    private class TacheService implements Runnable{
+
+        private String ip;
+        private int port;
+        public TacheService(String ip,int port){
+            this.ip = ip;
+            this.port = port;
+        }
+
+        @Override
+        public void run(){
+            try{
+                socket = new Socket(ip,port);
+                socket.setSoTimeout(15000);
+                out = new PrintWriter(socket.getOutputStream(),true);
+                String model = Build.MODEL.replace(" ","_");
+                out.println("HELLO "+ model);
+                enCours = true;
+                while(enCours){
+                    Thread.sleep(5000);
+                    out.println("PING");
+                }
+            }
+            catch(IOException e){
+                Log.e(TAG ,"Connexion échoué : " + e.getMessage());
+            }
+            catch(InterruptedException e){
+                Log.e(TAG,"Socket fermé, connexion interrompu : " + e.getMessage() );
+            }
+            finally{
+                enCours = false;
+                try {
+                    if(out!=null){
+                        out.println("BYE");
+                    }
+                    if(socket!=null){
+                        socket.close();
+                    }
+                } catch (IOException e) {
+                    Log.e(TAG,"Impossible de fermer le socket : " + e.getMessage());
+                }
+            }
+        }
+
+    }
+
+    private class TacheEnvoi implements Runnable{
+        private String commande;
+
+        public TacheEnvoi(String commande){
+            this.commande = commande;
+        }
+
+        @Override
+        public void run(){
+            if(enCours && out!=null){
+                out.println(commande);
+            }
+            else{
+                Log.w(TAG,"Commande non envoyé : Non connecté");
+            }
+        }
+    }
+
 
 }
