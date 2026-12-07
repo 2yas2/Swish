@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="swish_fond">#12161C</color>
+    <color name="swish_surface">#27313D</color>
+    <color name="swish_texte">#F2F5F7</color>
+    <color name="swish_accent">#64D8CB</color>
 </resources>
