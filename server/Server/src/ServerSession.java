@@ -13,6 +13,7 @@ public class ServerSession implements Runnable {
     private final Logger log = Logger.getLogger("Server");
     private final Socket socket;
     private String phone;
+    private boolean laser = false;
 
 
     public ServerSession(Socket s) {
@@ -87,13 +88,13 @@ public class ServerSession implements Runnable {
                                     throw new ProtocoleException("Illegal type");
                                 }
                             case "CLICK" :
-                                if(msg.size()!=0){
+                                if(msg.size()!=1){
                                     throw new ProtocoleException("Too much/few arguments");
                                 }
                                 if(phone==null){
                                     throw new ProtocoleException("Phone is not defined");
                                 }
-                                s.click();
+                                s.click(msg.getValueByIndex(0));
                                 break;
                             case "KEY" :
                                 if(msg.size()!=1){
@@ -124,6 +125,43 @@ public class ServerSession implements Runnable {
                                 }
                                 log.info("Client want to disconnect");
                                 return;
+                            case "LASER" :
+                                if(phone==null){
+                                    throw new ProtocoleException("Phone is not defined");
+                                }
+                                if(msg.size()==1){
+                                    if(msg.getValueByIndex(0).equals("ON")){
+                                        laser = true;
+                                        log.info("Laser ON");
+                                    }
+                                    else if(msg.getValueByIndex(0).equals("OFF")){
+                                        laser = false;
+                                        log.info("Laser OFF");
+                                    }
+                                    else{
+                                        throw new ProtocoleException("Usage : LASER [ON/OFF/{X Y}]");
+                                    }
+                                }
+                                else if(msg.size()==2){
+
+                                    try {
+                                        int px = Integer.parseInt(msg.getValueByIndex(0));
+                                        int py =  Integer.parseInt(msg.getValueByIndex(1));
+                                        if((px>=0 && px<=100) && (py>=0 && py<=100)){
+                                            log.info("Position received ; X :"+ px + "\tY: " + py);
+                                            s.laser(px,py);
+                                        }
+                                        else{
+                                            throw new ProtocoleException("Given Value are out of range [0-100]");
+                                        }
+                                    } catch (NumberFormatException e) {
+                                        throw new ProtocoleException("Giver Argument aren't Integer");
+                                    }
+                                }
+                                else{
+                                    throw new ProtocoleException("Unknown argument");
+                                }
+                                break;
                             default :
                                 throw new ProtocoleException("Unknown command");
                         }
