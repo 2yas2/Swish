@@ -18,7 +18,7 @@
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SourisActivity"
+            android:name=".ConnexionActivity"
             android:theme="@style/Theme.Swish.Interface"
             android:exported="true">
             <intent-filter>
@@ -27,6 +27,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".SourisActivity"
+            android:theme="@style/Theme.Swish.Interface"
+            android:exported="false"/>
         <activity
             android:name=".PresentationActivity"
             android:theme="@style/Theme.Swish.Interface"
