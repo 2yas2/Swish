@@ -29,26 +29,26 @@
 
     </LinearLayout>
 
-    <Button
-        android:id="@+id/bouton_bouger"
-        android:text="BOUGER"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="80dp">
-
-    </Button>
-
     <TextView
         android:id="@+id/zone_scroll_haut"
         android:text="Défiler"
         android:layout_width="88dp"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="2"
         android:layout_gravity="end"
         android:gravity="center"
         android:background="?android:attr/colorButtonNormal">
 
     </TextView>
+
+    <Button
+        android:id="@+id/bouton_bouger"
+        android:text="BOUGER"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp">
+
+    </Button>
 
     <LinearLayout
         android:orientation="horizontal"

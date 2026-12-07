@@ -6,4 +6,22 @@
     </style>
 
     <style name="Theme.Swish" parent="Base.Theme.Swish" />
+    <style name="Theme.Swish.Interface" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">
+            @color/swish_fond
+        </item>
+
+        <item name="android:colorButtonNormal">
+            @color/swish_surface
+        </item>
+
+        <item name="android:textColorPrimary">
+            @color/swish_texte
+        </item>
+
+        <item name="android:colorAccent">
+            @color/swish_accent
+        </item>
+
+    </style>
 </resources>
