@@ -1,0 +1,29 @@
+déc. 07, 2026 6:45:20 PM Server main
+INFOS: Server Started
+déc. 07, 2026 6:45:39 PM Server main
+INFOS: Accepted connection from 127.0.0.1
+déc. 07, 2026 6:45:39 PM ServerSession run
+INFOS: Robot ready 
+déc. 07, 2026 6:45:44 PM ServerSession run
+INFOS: Command received : HELLO
+déc. 07, 2026 6:45:44 PM ServerSession run
+INFOS: Phone : test
+Returned OK
+déc. 07, 2026 6:45:47 PM ServerSession run
+INFOS: Command received : LASER
+déc. 07, 2026 6:45:47 PM ServerSession run
+INFOS: Position received ; X :0	Y: 0
+déc. 07, 2026 6:45:51 PM ServerSession run
+INFOS: Command received : LASER
+déc. 07, 2026 6:45:51 PM ServerSession run
+INFOS: Position received ; X :100	Y: 100
+déc. 07, 2026 6:46:03 PM ServerSession run
+INFOS: Command received : LASER
+déc. 07, 2026 6:46:03 PM ServerSession run
+INFOS: Position received ; X :50	Y: 50
+déc. 07, 2026 6:46:07 PM ServerSession run
+INFOS: Command received : MOVE
+déc. 07, 2026 6:46:13 PM ServerSession run
+INFOS: Command received : CLICK
+déc. 07, 2026 6:46:28 PM ServerSession run
+AVERTISSEMENT: Error : Read timed out

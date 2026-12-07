@@ -12,8 +12,22 @@ public final class Simulation {
         robot = new Robot();
     }
 
-    public void click(){
-        int button = InputEvent.BUTTON1_DOWN_MASK;
+    public void click(String opt) throws ProtocoleException{
+        int button;
+        if(opt.equals("L")){
+            button = InputEvent.BUTTON1_DOWN_MASK;
+        }
+        else if(opt.equals("R")){
+            button =  InputEvent.BUTTON3_DOWN_MASK;
+        }
+        else if(opt.equals("DOUBLE")){
+            button = InputEvent.BUTTON1_DOWN_MASK;
+            robot.mousePress(button);
+            robot.mouseRelease(button);
+        }
+        else{
+            throw new ProtocoleException("unknown argument");
+        }
         robot.mousePress(button);
         robot.mouseRelease(button);
     }
@@ -45,14 +59,20 @@ public final class Simulation {
         robot.mouseWheel(-n);
     }
 
+    public void laser(int px,int py){
+        int posX = px * (dim.width-1)/100;
+        int posY = py * (dim.height-1)/100;
+        robot.mouseMove(posX,posY);
+    }
+
 
     public void pressKey( String key) throws ProtocoleException{
         int code = switch (key) {
-            case "LEFT" -> KeyEvent.VK_LEFT;
-            case "RIGHT" -> KeyEvent.VK_RIGHT;
+            case "PREV" -> KeyEvent.VK_LEFT;
+            case "NEXT" -> KeyEvent.VK_RIGHT;
             case "F5" -> KeyEvent.VK_F5;
-            case "ESCAPE" -> KeyEvent.VK_ESCAPE;
-            default -> throw new ProtocoleException("Illegal key.");
+            case "ESC" -> KeyEvent.VK_ESCAPE;
+            default -> throw new ProtocoleException("Unknown key.");
         };
         robot.keyPress(code);
         robot.keyRelease(code);
