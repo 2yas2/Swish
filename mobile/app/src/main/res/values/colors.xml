@@ -2,8 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="swish_fond">#12161C</color>
-    <color name="swish_surface">#27313D</color>
+    <color name="swish_fond">#10131A</color>
+    <color name="swish_surface">#1B2029</color>
+    <color name="swish_surface_haute">#252C38</color>
+    <color name="swish_bordure">#2F3846</color>
     <color name="swish_texte">#F2F5F7</color>
-    <color name="swish_accent">#64D8CB</color>
+    <color name="swish_texte_secondaire">#8F9AAB</color>
+    <color name="swish_accent">#4FD1E8</color>
+    <color name="swish_accent_appuye">#3AB3C9</color>
+    <color name="swish_violet">#7C5CF0</color>
+    <color name="swish_violet_appuye">#6648D6</color>
+    <color name="swish_texte_sur_accent">#0B1A20</color>
+    <color name="swish_logo_fond">#0A0A26</color>
 </resources>

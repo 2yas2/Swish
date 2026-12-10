@@ -1,65 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_weight="2"
-        android:layout_height="0dp">
-
-    </Space>
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal">
+        android:layout_height="match_parent"
+        android:padding="16dp">
 
         <TextView
-            android:text="Sensibilité :"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-        </TextView>
+            android:text="Réglages"
+            style="@style/Swish.Titre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <TextView
-            android:id="@+id/valeur_sensibilite"
-            android:text="25"
-            android:layout_marginStart="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+            android:text="Les réglages de la souris sont enregistrés automatiquement."
+            style="@style/Swish.SousTitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
 
-        </TextView>
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/carte_fond"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:text="Sensibilité"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:textColor="@color/swish_texte" />
+
+                <TextView
+                    android:id="@+id/valeur_sensibilite"
+                    android:text="25"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/swish_accent" />
+
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/curseur_sensibilite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:min="5"
+                android:max="60"
+                android:progress="25"
+                android:progressTint="@color/swish_accent"
+                android:thumbTint="@color/swish_accent"
+                android:progressBackgroundTint="@color/swish_bordure" />
+
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <TextView
+                    android:text="Lente"
+                    style="@style/Swish.SousTitre"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:text="Rapide"
+                    style="@style/Swish.SousTitre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/swish_bordure" />
+
+            <Switch
+                android:id="@+id/interrupteur_axes"
+                android:text="Inverser les axes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:checked="false"
+                android:textSize="16sp"
+                android:textColor="@color/swish_texte" />
+
+            <TextView
+                android:text="Le curseur part dans le sens opposé aux mouvements du téléphone."
+                style="@style/Swish.SousTitre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
-    <SeekBar
-        android:id="@+id/curseur_sensibilite"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:min="5"
-        android:max="60"
-        android:progress="25">
-
-    </SeekBar>
-
-    <Switch
-        android:id="@+id/interrupteur_axes"
-        android:text="Inverser les axes"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:checked="false"
-        android:gravity="right">
-
-    </Switch>
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_weight="1"
-        android:layout_height="0dp">
-
-    </Space>
-
-</LinearLayout>
+</FrameLayout>

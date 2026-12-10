@@ -1,23 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
+<!-- fitsSystemWindows : le contenu ne passe pas sous la barre d'état ni sous la barre de navigation -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:padding="16dp">
+    android:fitsSystemWindows="true">
 
-    <EditText
-        android:id="@+id/champ_ip"
+    <LinearLayout
+        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="192.168.1.199"
-        android:inputType="text" />
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp">
 
-    <Button
-        android:id="@+id/button_connect"
-        android:layout_width="match_parent"
-        android:layout_height="43dp"
-        android:layout_marginTop="24dp"
-        android:text="Se Connecter" />
+        <ImageView
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/logo_swish"
+            android:contentDescription="Logo de Swish" />
 
-</LinearLayout>
+        <TextView
+            android:text="Swish"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/swish_texte" />
+
+        <TextView
+            android:text="Pilotez votre PC depuis votre téléphone"
+            style="@style/Swish.SousTitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textSize="15sp" />
+
+        <TextView
+            android:text="Adresse IP du PC"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:textSize="13sp"
+            android:textColor="@color/swish_texte_secondaire" />
+
+        <EditText
+            android:id="@+id/champ_ip"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/champ_fond"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:hint="192.168.1.199"
+            android:inputType="text"
+            android:singleLine="true"
+            android:imeOptions="actionDone"
+            android:textSize="17sp"
+            android:textColor="@color/swish_texte"
+            android:textColorHint="@color/swish_texte_secondaire" />
+
+        <Button
+            android:id="@+id/button_connect"
+            style="@style/Swish.Bouton.Accent"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:text="Se connecter" />
+
+        <TextView
+            android:text="Le PC et le téléphone doivent être sur le même réseau Wi-Fi, avec le serveur Swish lancé sur le PC."
+            style="@style/Swish.SousTitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+</FrameLayout>

@@ -6,22 +6,60 @@
     </style>
 
     <style name="Theme.Swish" parent="Base.Theme.Swish" />
+
+    <!-- thème sombre utilisé par tous les écrans de l'application -->
     <style name="Theme.Swish.Interface" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">
-            @color/swish_fond
-        </item>
+        <item name="android:windowBackground">@color/swish_fond</item>
+        <item name="android:statusBarColor">@color/swish_fond</item>
+        <item name="android:navigationBarColor">@color/swish_fond</item>
+        <item name="android:colorButtonNormal">@color/swish_surface</item>
+        <item name="android:textColorPrimary">@color/swish_texte</item>
+        <item name="android:textColorSecondary">@color/swish_texte_secondaire</item>
+        <item name="android:textColorHint">@color/swish_texte_secondaire</item>
+        <item name="android:colorAccent">@color/swish_accent</item>
+        <item name="android:colorControlActivated">@color/swish_accent</item>
+        <item name="android:colorControlNormal">@color/swish_texte_secondaire</item>
+    </style>
 
-        <item name="android:colorButtonNormal">
-            @color/swish_surface
-        </item>
+    <!-- boutons arrondis, sans majuscules forcées ni ombre -->
+    <style name="Swish.Bouton" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/bouton_fond</item>
+        <item name="android:textColor">@color/swish_texte</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
 
-        <item name="android:textColorPrimary">
-            @color/swish_texte
-        </item>
+    <style name="Swish.Bouton.Petit">
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
 
-        <item name="android:colorAccent">
-            @color/swish_accent
-        </item>
+    <style name="Swish.Bouton.Accent">
+        <item name="android:background">@drawable/bouton_accent</item>
+        <item name="android:textColor">@color/texte_bouton_accent</item>
+    </style>
 
+    <style name="Swish.Bouton.Violet">
+        <item name="android:background">@drawable/bouton_violet</item>
+        <item name="android:textColor">@color/texte_bouton_violet</item>
+    </style>
+
+    <style name="Swish.Titre" parent="">
+        <item name="android:textColor">@color/swish_texte</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Swish.SousTitre" parent="">
+        <item name="android:textColor">@color/swish_texte_secondaire</item>
+        <item name="android:textSize">14sp</item>
     </style>
 </resources>
