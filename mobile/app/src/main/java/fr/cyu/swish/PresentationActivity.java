@@ -123,7 +123,7 @@ public class PresentationActivity extends Activity implements SensorEventListene
         laserY = 50;
         laserAllume = true;
         Liaison.envoyer("LASER ON");
-        Liaison.envoyer("LASER 50 50");
+        Liaison.envoyer("LASER 500 500");
         dernierEnvoiLaserMs = SystemClock.elapsedRealtime();
     }
 
@@ -165,7 +165,7 @@ public class PresentationActivity extends Activity implements SensorEventListene
         if((maintenant - dernierEnvoiLaserMs) < 30){
             return;
         }
-        int x = Math.round(laserX), y = Math.round(laserY);
+        int x = Math.round(laserX*10), y = Math.round(laserY*10);
         Liaison.envoyer("LASER " + x + " " + y);
         dernierEnvoiLaserMs = maintenant;
     }

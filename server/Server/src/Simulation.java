@@ -6,10 +6,12 @@ public final class Simulation {
 
     private static final Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
     private static Robot robot;
+    private static LaserPointer lp;
 
 
     public Simulation() throws AWTException {
         robot = new Robot();
+        lp = new LaserPointer();
     }
 
     public void click(String opt) throws ProtocoleException{
@@ -60,9 +62,18 @@ public final class Simulation {
     }
 
     public void laser(int px,int py){
-        int posX = px * (dim.width-1)/100;
-        int posY = py * (dim.height-1)/100;
-        robot.mouseMove(posX,posY);
+        int posX = px * (dim.width-1)/1000;
+        int posY = py * (dim.height-1)/1000;
+        robot.mouseMove(dim.width - 1, dim.height - 1);
+        lp.deplacer(posX,posY);
+    }
+
+    public void laserOn(){
+        lp.afficher();
+    }
+
+    public void laserOff(){
+        lp.cacher();
     }
 
 

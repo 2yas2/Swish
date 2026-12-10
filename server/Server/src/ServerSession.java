@@ -132,10 +132,12 @@ public class ServerSession implements Runnable {
                                 if(msg.size()==1){
                                     if(msg.getValueByIndex(0).equals("ON")){
                                         laser = true;
+                                        s.laserOn();
                                         log.info("Laser ON");
                                     }
                                     else if(msg.getValueByIndex(0).equals("OFF")){
                                         laser = false;
+                                        s.laserOff();
                                         log.info("Laser OFF");
                                     }
                                     else{
@@ -147,7 +149,7 @@ public class ServerSession implements Runnable {
                                     try {
                                         int px = Integer.parseInt(msg.getValueByIndex(0));
                                         int py =  Integer.parseInt(msg.getValueByIndex(1));
-                                        if((px>=0 && px<=100) && (py>=0 && py<=100)){
+                                        if((px>=0 && px<=1000) && (py>=0 && py<=1000)){
                                             log.info("Position received ; X :"+ px + "\tY: " + py);
                                             s.laser(px,py);
                                         }
