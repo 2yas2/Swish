@@ -5,6 +5,13 @@ Un serveur Java tourne sur le PC et reçoit les commandes du téléphone sur une
 
 Projet de L3 Informatique (CY Cergy Paris Université), réalisé en binôme.
 
+## Équipe
+
+| Nom | E-mail |
+|---|---|
+| Yassine Ait Talb | yassine.aittalb123@gmail.com |
+| Youssef Boumrah | (ne souhaite pas afficher son adresse) |
+
 ## Fonctionnement
 
 ```
@@ -58,6 +65,95 @@ Dans l'écran de connexion, saisir l'adresse IP du PC. Le téléphone et le PC d
 
 Pour tester avec l'émulateur d'Android Studio, faire `adb reverse tcp:5050 tcp:5050` puis se connecter à `127.0.0.1`.
 
+## Activités
+
+L'application a 4 activités, toutes en portrait. Elles étendent `Activity` et utilisent le thème `Theme.Swish.Interface`.
+
+| Activité | Rôle |
+|---|---|
+| `ConnexionActivity` | écran de lancement (`LAUNCHER`) : saisie de l'IP du PC, demande de connexion, attente de la réponse du serveur |
+| `SourisActivity` | souris au gyroscope (bouton Bouger), clic gauche, double clic, clic droit, zones de défilement |
+| `PresentationActivity` | diaporama : précédent, suivant, lancer (F5), quitter (Échap), pointeur laser au gyroscope |
+| `ReglagesActivity` | sensibilité de la souris (5 à 60) et inversion des axes |
+
+**`ConnexionActivity`**
+- L'IP saisie est enregistrée dans les `SharedPreferences` (`swish_prefs`) et proposée au prochain lancement.
+- Au clic sur « Se connecter », le bouton est désactivé pendant l'attente. L'écran souris ne s'ouvre que si le serveur répond `OK`. Sinon, un toast affiche la raison du refus.
+- Cycle de vie : dans `onRestart()`, c'est-à-dire quand on revient sur cet écran depuis la souris, la session est fermée avec `Liaison.deconnecter()`. Dans `onDestroy()`, l'écouteur de connexion est retiré de `Liaison` pour éviter une fuite mémoire.
+
+**`SourisActivity`**
+- Tant que le doigt reste posé sur « Bouger », les mouvements du téléphone déplacent le curseur.
+- « Clic gauche » utilise un `GestureDetector` : un appui simple envoie `CLICK L` et un double appui `CLICK DOUBLE`. « Clic droit » envoie `CLICK R`.
+- Les deux zones de défilement transforment le glissement du doigt en `SCROLL n`, à raison d'un cran tous les 20 pixels.
+- Cycle de vie :
+  - `onResume()` relit les réglages (sensibilité, inversion) et abonne l'écran au gyroscope.
+  - `onPause()` désabonne le gyroscope et arrête le mouvement en cours. La souris ne bouge donc jamais quand l'écran n'est plus visible, et le capteur ne vide pas la batterie en arrière-plan.
+
+**`PresentationActivity`**
+- Les boutons envoient `KEY PREV`, `KEY NEXT`, `KEY F5` et `KEY ESC`. Les touches Volume + et Volume − (`onKeyDown`) changent aussi de diapositive.
+- L'écran reste allumé pendant la présentation (`FLAG_KEEP_SCREEN_ON`).
+- Cycle de vie : `onResume()` abonne l'écran au gyroscope. `onPause()` le désabonne et éteint le laser s'il était allumé (`LASER OFF`).
+
+**`ReglagesActivity`**
+- Chaque changement est enregistré tout de suite dans les `SharedPreferences`. Au retour sur la souris, `SourisActivity.onResume()` relit les valeurs, donc les réglages s'appliquent sans redémarrer.
+
+## Intents
+
+**Intents explicites entre les écrans**, avec `startActivity` :
+- `ConnexionActivity` → `SourisActivity`, quand le serveur a répondu `OK` ;
+- `SourisActivity` → `PresentationActivity` (bouton Présentation) ;
+- `SourisActivity` → `ReglagesActivity` (bouton Réglages).
+
+Le retour se fait avec le bouton Retour d'Android, qui ferme l'activité du dessus.
+
+**Intents vers le service**, avec `startService`. Les écrans ne les créent pas eux-mêmes : ils passent par la classe `Liaison`. Chaque intent cible `ConnexionService` et porte une action :
+
+| Méthode de `Liaison` | Action | Extras (`putExtra`) |
+|---|---|---|
+| `demarrer(ip, port)` | `CONNECTER` | `ip` (String), `port` (int) |
+| `envoyer(commande)` | `ENVOYER` | `COMMANDE` (String), par exemple `"MOVE 3 -2"` |
+| `deconnecter()` | `DECONNECTER` | aucun |
+
+Le service lit l'action dans `onStartCommand()`, puis récupère les extras avec `getStringExtra` et `getIntExtra`.
+
+**Intent-filter** : seule `ConnexionActivity` déclare `MAIN` et `LAUNCHER` dans le manifest. C'est l'écran qui s'ouvre depuis l'icône de l'application.
+
+## Service
+
+`ConnexionService` est un service démarré (`startService`) qui garde la connexion avec le PC pendant qu'on passe d'un écran à l'autre. Il renvoie `START_NOT_STICKY` : si Android le tue, il n'est pas relancé tout seul, car il faudrait de toute façon se reconnecter.
+
+Le réseau ne peut pas tourner sur le thread principal d'Android. Le service utilise donc 3 threads :
+1. **Session** (`TacheService`) : il ouvre la socket (5 s maximum), envoie `HELLO`, puis `PING` toutes les 5 secondes.
+2. **Envoi** (`TacheEnvoi`) : un thread court par commande envoyée par les écrans.
+3. **Lecture** (`TacheLecture`) : il lit les réponses du serveur. La première décide : `OK` ouvre l'écran souris, `REFUSED motif=...` déclenche un toast. Les `REFUSED` suivants concernent une seule commande et sont seulement journalisés.
+
+Cycle de vie : `onDestroy()` arrête la boucle et interrompt le thread de session, qui envoie `BYE` et ferme la socket.
+
+## Capteurs
+
+**Capteur utilisé** : le **gyroscope** (`Sensor.TYPE_GYROSCOPE`), dans `SourisActivity` et `PresentationActivity`.
+
+**Pourquoi le gyroscope** : il mesure directement la vitesse de rotation du téléphone, en radians par seconde, sur chaque axe. Pour déplacer un curseur, c'est exactement ce qu'il faut : tourner le téléphone vite déplace le curseur vite, et ne plus bouger l'arrête. L'accéléromètre, lui, mesure aussi la gravité et réagit mal aux petites rotations du poignet.
+
+**Fréquence** : `SensorManager.SENSOR_DELAY_GAME`, soit environ 50 mesures par seconde, assez pour un mouvement fluide. L'écran ne s'abonne au capteur que dans `onResume()` et se désabonne dans `onPause()`.
+
+**Transformation des valeurs en `MOVE dx dy`** dans `SourisActivity.onSensorChanged()`, quand « Bouger » est maintenu :
+1. Calcul du déplacement :
+   ```java
+   dx = -values[2] * sensibilite;   // rotation autour de l'axe vertical : gauche / droite
+   dy = -values[0] * sensibilite;   // rotation autour de l'axe horizontal : haut / bas
+   ```
+   La sensibilité vient des réglages, de 5 à 60 (25 par défaut). Si « Inverser les axes » est coché, `dx` et `dy` changent de signe.
+2. Les déplacements sont **cumulés** (`cumulX`, `cumulY`). Les fractions de pixel sont gardées, et les petits mouvements finissent ainsi par déplacer le curseur.
+3. Au plus **un `MOVE` toutes les 20 ms**, et seulement si le déplacement fait au moins un pixel entier. On envoie la partie entière, et le reste est gardé pour la mesure suivante. Ainsi, le réseau n'est pas saturé.
+
+**Pointeur laser** dans `PresentationActivity.onSensorChanged()` :
+- À l'appui, l'appli envoie `LASER ON`, puis place le pointeur au centre avec `LASER 50 50`.
+- Tant que le doigt est posé, la position est mise à jour avec `x -= values[2] * 2` et `y -= values[0] * 2`, bornée entre 0 et 100 (% de l'écran). Elle est envoyée au plus toutes les 30 ms avec `LASER x y`.
+- Au relâchement, l'appli envoie `LASER OFF`.
+
+**Sans gyroscope** : les boutons Bouger et Laser sont désactivés. Sur l’écran souris, un toast affiche « Gyroscope indisponible ».
+
 ## Interface
 
 L'application utilise un thème sombre reprenant les couleurs du logo : des boutons arrondis, le cyan pour l'action principale de chaque écran et le violet pour le laser. Tous les écrans sont en portrait.
@@ -85,6 +181,12 @@ mobile/app/src/main/java/fr/cyu/swish/
 
 - **Yassine Ait Talb** : serveur Java, protocole, service de connexion Android et liaison avec les écrans.
 - **Youssef Boumrah** : écrans de l'application (souris, présentation, réglages) et thème.
+
+## Sources
+
+- Cours et TP de Mobile Computing de la L3 (activités et intents, services, capteurs, réseau sous Android).
+- Documentation officielle Android (developer.android.com) : `Activity` et son cycle de vie, `Service`, `SensorManager` et `Sensor.TYPE_GYROSCOPE`, `GestureDetector`, `Handler`.
+- Documentation officielle Java : `java.net.ServerSocket` et `Socket`, `java.awt.Robot`, `java.util.logging`.
 
 ## Limites connues
 
