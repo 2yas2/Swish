@@ -6,8 +6,11 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 
 public class ConnexionService extends Service {
@@ -89,12 +92,17 @@ public class ConnexionService extends Service {
         @Override
         public void run(){
             try{
-                socket = new Socket(ip,port);
+                socket = new Socket();
+                socket.connect(new InetSocketAddress(ip,port),5000); // 5s max, if not a wrong ip block the thread a long time
                 socket.setSoTimeout(15000);
                 out = new PrintWriter(socket.getOutputStream(),true);
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
                 String model = Build.MODEL.replace(" ","_");
-                out.println("HELLO "+ model);
                 enCours = true;
+                // the reading thread is started before HELLO so we don't miss the answer
+                Thread threadLecture = new Thread(new TacheLecture(in));
+                threadLecture.start();
+                out.println("HELLO "+ model);
                 while(enCours){
                     Thread.sleep(5000);
                     out.println("PING");
@@ -102,6 +110,7 @@ public class ConnexionService extends Service {
             }
             catch(IOException e){
                 Log.e(TAG ,"Connexion échoué : " + e.getMessage());
+                Liaison.signalerRefus("serveur injoignable");
             }
             catch(InterruptedException e){
                 Log.e(TAG,"Socket fermé, connexion interrompu : " + e.getMessage() );
@@ -121,6 +130,73 @@ public class ConnexionService extends Service {
             }
         }
 
+    }
+
+    // stop the session from the reading thread, the ping thread leave his loop and send BYE in finally
+    private void arreter(){
+        enCours = false;
+        if(threadPing != null){
+            threadPing.interrupt();
+        }
+    }
+
+    // read the answers of the server, the first one say if the connexion is accepted (OK) or not (REFUSED motif=...)
+    private class TacheLecture implements Runnable{
+
+        private BufferedReader in;
+        private boolean premiereReponse = true;
+
+        public TacheLecture(BufferedReader in){
+            this.in = in;
+        }
+
+        @Override
+        public void run(){
+            try{
+                String ligne;
+                while((ligne = in.readLine()) != null){
+                    if(premiereReponse){
+                        premiereReponse = false;
+                        if(ligne.equals("OK")){
+                            Log.d(TAG,"Connexion acceptée par le serveur");
+                            Liaison.signalerConnecte();
+                        }
+                        else{
+                            Log.w(TAG,"Connexion refusée : " + ligne);
+                            Liaison.signalerRefus(lireMotif(ligne));
+                            arreter();
+                            return;
+                        }
+                    }
+                    else if(ligne.startsWith("REFUSED")){
+                        // after the connexion a REFUSED is for one command only, the session continue
+                        Log.w(TAG,"Commande refusée : " + ligne);
+                    }
+                }
+                if(premiereReponse){
+                    Liaison.signalerRefus("connexion fermée par le serveur");
+                    arreter();
+                }
+                Log.w(TAG,"Le serveur a fermé la connexion");
+            }
+            catch(IOException e){
+                // if enCours is false it's us who closed the socket, so it's not an error to show
+                if(premiereReponse && enCours){
+                    Liaison.signalerRefus("le serveur ne répond pas");
+                    arreter();
+                }
+                Log.e(TAG,"Lecture interrompue : " + e.getMessage());
+            }
+        }
+
+        // "REFUSED motif=Phone is not defined" give "Phone is not defined"
+        private String lireMotif(String ligne){
+            int i = ligne.indexOf("motif=");
+            if(i == -1){
+                return ligne;
+            }
+            return ligne.substring(i + 6);
+        }
     }
 
     private class TacheEnvoi implements Runnable{

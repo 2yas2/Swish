@@ -16,17 +16,19 @@ public class ConnexionActivity extends Activity {
 
     private static final String TAG = "CONNEXION";
     private EditText champIp;
+    private Button button;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_connexion);
         champIp = findViewById(R.id.champ_ip);
-        Button button = findViewById(R.id.button_connect);
+        button = findViewById(R.id.button_connect);
         SharedPreferences prefs = getSharedPreferences("swish_prefs", MODE_PRIVATE);
         String ip = prefs.getString("ip", "");
         champIp.setText(ip);
         button.setOnClickListener(new EcouteurConnecter());
+        Liaison.setEcouteur(new EcouteurReponse());
         Log.d(TAG,"onCreate");
     }
 
@@ -58,6 +60,7 @@ public class ConnexionActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         Log.d(TAG,"onDestroy");
+        Liaison.setEcouteur(null); // the activity is destroyed, Liaison must not keep it
     }
 
     @Override
@@ -79,9 +82,28 @@ public class ConnexionActivity extends Activity {
             getSharedPreferences("swish_prefs",MODE_PRIVATE).edit().putString("ip",ip).apply();
             Liaison.init(ConnexionActivity.this);
             Liaison.demarrer(ip,5050);
+            // we wait the answer of the server before opening the mouse screen
+            button.setEnabled(false);
+            button.setText("Connexion...");
+        }
+    }
+
+    // answer of the server to HELLO, given by Liaison in the main thread
+    private class EcouteurReponse implements Liaison.EcouteurConnexion{
+
+        @Override
+        public void connecte() {
+            button.setEnabled(true);
+            button.setText("Se connecter");
             Intent intent = new Intent(ConnexionActivity.this, SourisActivity.class);
             startActivity(intent);
+        }
 
+        @Override
+        public void refuse(String motif) {
+            button.setEnabled(true);
+            button.setText("Se connecter");
+            Toast.makeText(ConnexionActivity.this, "Connexion refusée : " + motif, Toast.LENGTH_LONG).show();
         }
     }
 

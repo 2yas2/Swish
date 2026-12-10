@@ -2,6 +2,8 @@ package fr.cyu.swish;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 // this class is the link between the screens and ConnexionService, the activities just call Liaison.envoyer("...") and they don't need to know the network part
@@ -10,6 +12,36 @@ public class Liaison {
 
     private final static String TAG = "LIAISON";
     private static Context contexte; // we keep the context of the app and not the activity, if not there is a memory leak when the screen rotate
+    private static EcouteurConnexion ecouteur; // the screen who wait the answer of the server (ConnexionActivity)
+    private static final Handler handler = new Handler(Looper.getMainLooper()); // the answer arrive in a thread of the service but a Toast or a startActivity need the main thread
+
+    // implemented by ConnexionActivity, called when the server answer to HELLO
+    public interface EcouteurConnexion{
+        void connecte();
+        void refuse(String motif);
+    }
+
+    public static void setEcouteur(EcouteurConnexion e){
+        ecouteur = e;
+    }
+
+    // called by the reading thread of the service when the server send OK
+    static void signalerConnecte(){
+        handler.post(() -> {
+            if(ecouteur!=null){
+                ecouteur.connecte();
+            }
+        });
+    }
+
+    // called when the server send REFUSED or when we can't reach it
+    static void signalerRefus(String motif){
+        handler.post(() -> {
+            if(ecouteur!=null){
+                ecouteur.refuse(motif);
+            }
+        });
+    }
 
     // save the context, need to be call one time in ConnexionActivity before the others methods
     public static void init(Context c){

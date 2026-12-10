@@ -168,6 +168,7 @@ public class ServerSession implements Runnable {
                     }
                 }catch(ProtocoleException e) {
                     log.warning(e.getMessage());
+                    out.println("REFUSED motif=" + e.getMessage());
                 }
             }
 
