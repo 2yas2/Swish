@@ -10,7 +10,7 @@ Projet de L3 Informatique (CY Cergy Paris Université), réalisé en binôme.
 | Nom | E-mail |
 |---|---|
 | Yassine Ait Talb | yassine.aittalb123@gmail.com |
-| Youssef Boumrah | (ne souhaite pas afficher son adresse) |
+| Youssef Boumrah | youssef.boumrah@etu.cyu.fr |
 
 ## Fonctionnement
 
