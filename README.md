@@ -60,6 +60,33 @@ Le pointeur laser est un petit rond rouge de 10 px, affiché par le serveur dans
 - **`LASER OFF`** : le rond rouge disparaît et la souris revient exactement là où elle était avant `LASER ON`.
 - Si la session se termine alors que le laser est allumé (connexion perdue, délai dépassé), le serveur fait automatiquement comme pour un `LASER OFF`.
 
+## Versions utilisées
+
+| Outil | Version |
+|---|---|
+| Android Studio | 2026.2.3 (build AI-262.10968.63.2623.17128235), la dernière version au moment du rendu |
+| Gradle | 9.6.0 (wrapper fourni dans `mobile/`) |
+| Android Gradle Plugin | 9.4.1 |
+| Java (application) | code compilé en Java 11 (`sourceCompatibility` / `targetCompatibility`) ; Gradle tourne avec un JDK 25, téléchargé automatiquement |
+| Java (serveur) | Java 17 ou plus récent, testé avec OpenJDK 21 |
+| Bibliothèques | AndroidX AppCompat 1.8.0, Activity 1.8.0, ConstraintLayout 2.1.4, Material 1.14.0 |
+| `minSdk` | 26 (Android 8.0) |
+| `compileSdk` / `targetSdk` | 37 |
+
+### API 30
+
+**L'application fonctionne sur API 30.** Elle s'installe sur tout téléphone à partir d'Android 8.0 (API 26), donc API 30 comprise. Elle a été testée sur l'émulateur en API 28 (Android 9) et en API 37 : connexion, souris, présentation, laser et réglages.
+
+**Le code n'utilise aucune fonction au-delà de l'API 26.** Android Lint ne signale aucune erreur `NewApi`. Le `minSdk` est à 26 et non plus bas pour deux raisons :
+- l'attribut `android:min` du curseur de sensibilité (`SeekBar`) n'existe qu'à partir de l'API 26 ;
+- l'icône adaptative de l'application aussi.
+
+**Pourquoi `compileSdk` et `targetSdk` sont à 37 et non à 30 :**
+- Ce sont les valeurs du projet créé avec la dernière version d'Android Studio.
+- Les bibliothèques AndroidX utilisées (Activity 1.8, AppCompat 1.8) exigent un `compileSdk` d'au moins 34. Avec 30, le projet ne compile plus.
+- Ces valeurs n'imposent pas un téléphone récent : elles indiquent seulement la version d'Android pour laquelle l'application est compilée et testée.
+- Le seul effet visible de `targetSdk` 37 est l'affichage en plein écran imposé à partir d'Android 15. Les écrans le gèrent avec `android:fitsSystemWindows="true"` : rien ne passe sous la barre d'état. Sur API 30, cet attribut n'a pas d'effet particulier.
+
 ## Lancer le projet
 
 **Serveur** (Java 17 ou plus récent, sur le PC à piloter) :
