@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.Ellipse2D;
 
 public class LaserPointer extends JWindow {
     private final static int TAILLE = 10;
@@ -8,22 +9,30 @@ public class LaserPointer extends JWindow {
         setAlwaysOnTop(true);
         setVisible(false);
         setFocusableWindowState(false);
-        setBackground(new Color(0,0,0,0));
+        // transparent background so only the red circle is visible, if the system can't do it we cut the window in a circle, else it stay a small red square
+        GraphicsDevice ecran = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+        if(ecran.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSLUCENT)){
+            setBackground(new Color(0,0,0,0));
+        }
+        else if(ecran.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSPARENT)){
+            setShape(new Ellipse2D.Double(0,0,TAILLE,TAILLE));
+        }
         setSize(TAILLE,TAILLE);
         setContentPane(new Rond());
 
     }
 
+    // the window is changed in the Swing thread (EDT) and not in the thread of the session
     public void deplacer(int x, int y){
-        setLocation(x - TAILLE/2,y - TAILLE/2);
+        SwingUtilities.invokeLater(() -> setLocation(x - TAILLE/2,y - TAILLE/2));
     }
 
     public void afficher(){
-        setVisible(true);
+        SwingUtilities.invokeLater(() -> setVisible(true));
     }
 
     public void cacher(){
-        setVisible(false);
+        SwingUtilities.invokeLater(() -> setVisible(false));
     }
 
     private class Rond extends JPanel{

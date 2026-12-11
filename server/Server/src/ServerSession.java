@@ -42,10 +42,11 @@ public class ServerSession implements Runnable {
     }
 
     public void run() {
+        Simulation s = null;
         try{
             BufferedReader in= new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-            Simulation s = new Simulation();
+            s = new Simulation();
             log.info("Robot ready ");
             while (true) {
                 try{
@@ -154,7 +155,7 @@ public class ServerSession implements Runnable {
                                             s.laser(px,py);
                                         }
                                         else{
-                                            throw new ProtocoleException("Given Value are out of range [0-100]");
+                                            throw new ProtocoleException("Given Value are out of range [0-1000]");
                                         }
                                     } catch (NumberFormatException e) {
                                         throw new ProtocoleException("Giver Argument aren't Integer");
@@ -176,6 +177,13 @@ public class ServerSession implements Runnable {
 
         } catch(IOException | AWTException e){
             log.warning("Error : " + e.getMessage());
+        }
+        finally{
+            // if the phone leave without LASER OFF (connexion lost, timeout), we hide the pointer and give back the mouse
+            if(laser && s != null){
+                s.laserOff();
+                log.info("Laser OFF (end of session)");
+            }
         }
     }
 }

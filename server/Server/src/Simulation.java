@@ -13,7 +13,9 @@ public final class Simulation {
 
     public Simulation() throws AWTException {
         robot = new Robot();
-        lp = new LaserPointer();
+        if(lp == null){ // one window for all the sessions, if not a new window is created at each connection
+            lp = new LaserPointer();
+        }
     }
 
     public void click(String opt) throws ProtocoleException{
@@ -56,12 +58,12 @@ public final class Simulation {
         robot.mouseMove(nvPx, nvPy);
     }
 
+    // put the mouse back where it was before LASER ON, -1 mean LASER ON was not received
     public void resetPos(){
-        if(initPosX!=0 && initPosY!=0){
+        if(initPosX != -1 && initPosY != -1){
             robot.mouseMove(initPosX,initPosY);
-        }
-        else{
-            robot.mouseMove(dim.width/2, dim.height/2);
+            initPosX = -1;
+            initPosY = -1;
         }
     }
 
@@ -83,6 +85,7 @@ public final class Simulation {
         initPosX = position.x;
         initPosY = position.y;
         robot.mouseMove(dim.width - 1, dim.height - 1);
+        lp.deplacer(dim.width/2, dim.height/2); // the pointer start at the center and not at his last position
         lp.afficher();
     }
 
