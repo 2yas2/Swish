@@ -42,12 +42,21 @@ Une commande par ligne en texte, avec les arguments séparés par des espaces. U
 | `CLICK <L\|R\|DOUBLE>` | | clic gauche, clic droit ou double clic |
 | `SCROLL <n>` | entier entre -64 et 64 | molette |
 | `KEY <PREV\|NEXT\|F5\|ESC>` | | touches du diaporama |
-| `LASER <ON\|OFF>` ou `LASER <x> <y>` | x et y en % de l'écran (0 à 100) | pointeur laser |
+| `LASER <ON\|OFF>` ou `LASER <x> <y>` | x et y en millièmes de l'écran (0 à 1000) | pointeur laser rouge (voir plus bas) |
 | `BYE` | aucun | ferme la session |
 
 Toutes les commandes sauf `HELLO` et `PING` sont refusées tant que `HELLO` n'a pas été reçu.
 Une commande invalide (commande inconnue, mauvais nombre d'arguments, valeur non entière ou hors bornes) est rejetée : le serveur la note dans le journal `serveur.log` et répond `REFUSED motif=<raison>`, par exemple `REFUSED motif=Phone is not defined`. La session continue.
 Si le téléphone ne donne plus de nouvelles pendant 15 secondes, le serveur coupe la connexion.
+
+### Pointeur laser côté PC
+
+Le pointeur laser est un petit rond rouge de 10 px, affiché par le serveur dans une fenêtre sans bord, transparente et toujours au premier plan (`LaserPointer.java`).
+
+- **`LASER ON`** : le serveur retient la position de la souris, déplace la souris dans le coin en bas à droite pour qu'elle ne gêne pas la présentation, puis affiche le rond rouge au centre de l'écran.
+- **`LASER x y`** : le rond rouge se place à x/1000 de la largeur et y/1000 de la hauteur de l'écran.
+- **`LASER OFF`** : le rond rouge disparaît et la souris revient exactement là où elle était avant `LASER ON`.
+- Si la session se termine alors que le laser est allumé (connexion perdue, délai dépassé), le serveur fait automatiquement comme pour un `LASER OFF`.
 
 ## Lancer le projet
 
@@ -148,8 +157,8 @@ Cycle de vie : `onDestroy()` arrête la boucle et interrompt le thread de sessio
 3. Au plus **un `MOVE` toutes les 20 ms**, et seulement si le déplacement fait au moins un pixel entier. On envoie la partie entière, et le reste est gardé pour la mesure suivante. Ainsi, le réseau n'est pas saturé.
 
 **Pointeur laser** dans `PresentationActivity.onSensorChanged()` :
-- À l'appui, l'appli envoie `LASER ON`, puis place le pointeur au centre avec `LASER 50 50`.
-- Tant que le doigt est posé, la position est mise à jour avec `x -= values[2] * 2` et `y -= values[0] * 2`, bornée entre 0 et 100 (% de l'écran). Elle est envoyée au plus toutes les 30 ms avec `LASER x y`.
+- À l'appui, l'appli envoie `LASER ON`, puis place le pointeur au centre avec `LASER 500 500`.
+- Tant que le doigt est posé, la position est mise à jour avec `x -= values[2] * 2` et `y -= values[0] * 2`, bornée entre 0 et 100 (% de l'écran). Elle est multipliée par 10 et envoyée au plus toutes les 30 ms avec `LASER x y` (0 à 1000), ce qui donne un mouvement plus fin qu'avec des pourcentages entiers.
 - Au relâchement, l'appli envoie `LASER OFF`.
 
 **Sans gyroscope** : les boutons Bouger et Laser sont désactivés. Sur l’écran souris, un toast affiche « Gyroscope indisponible ».
@@ -166,7 +175,8 @@ server/Server/src/
   Server.java              écoute sur le port, une session à la fois, délai de 15 s
   ServerSession.java       lecture des lignes, vérification des commandes
   Message.java             découpe d'une ligne en commande et arguments
-  Simulation.java          actions souris et clavier (java.awt.Robot)
+  Simulation.java          actions souris et clavier (java.awt.Robot), laser
+  LaserPointer.java        fenêtre du pointeur laser rouge (Swing)
   ProtocoleException.java  erreur de protocole
 mobile/app/src/main/java/fr/cyu/swish/
   ConnexionActivity.java   saisie de l'adresse du PC
