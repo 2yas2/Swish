@@ -7,6 +7,8 @@ public final class Simulation {
     private static final Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
     private static Robot robot;
     private static LaserPointer lp;
+    private int initPosX=-1;
+    private int initPosY = -1;
 
 
     public Simulation() throws AWTException {
@@ -54,6 +56,15 @@ public final class Simulation {
         robot.mouseMove(nvPx, nvPy);
     }
 
+    public void resetPos(){
+        if(initPosX!=0 && initPosY!=0){
+            robot.mouseMove(initPosX,initPosY);
+        }
+        else{
+            robot.mouseMove(dim.width/2, dim.height/2);
+        }
+    }
+
     public void scroll(int n) throws ProtocoleException{
         if (n < -64 || n > 64) {
             throw new ProtocoleException("SCROLL attend entre -64 et 64 crans");
@@ -64,15 +75,19 @@ public final class Simulation {
     public void laser(int px,int py){
         int posX = px * (dim.width-1)/1000;
         int posY = py * (dim.height-1)/1000;
-        robot.mouseMove(dim.width - 1, dim.height - 1);
         lp.deplacer(posX,posY);
     }
 
     public void laserOn(){
+        Point position = MouseInfo.getPointerInfo().getLocation();
+        initPosX = position.x;
+        initPosY = position.y;
+        robot.mouseMove(dim.width - 1, dim.height - 1);
         lp.afficher();
     }
 
     public void laserOff(){
+        resetPos();
         lp.cacher();
     }
 
