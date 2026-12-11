@@ -1,4 +1,6 @@
-# Swish
+<p align="center">
+  <img src="docs/swish-logo.png" alt="Swish" width="420">
+</p>
 
 Swish transforme un téléphone Android en télécommande pour un PC : souris, clics, molette, et contrôle d'un diaporama avec un pointeur laser.
 Un serveur Java tourne sur le PC et reçoit les commandes du téléphone sur une connexion TCP, puis les rejoue avec `java.awt.Robot`.
